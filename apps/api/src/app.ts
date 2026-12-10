@@ -20,6 +20,7 @@ import { weatherRouter } from './routes/v1/weather.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(
