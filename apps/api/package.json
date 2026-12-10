@@ -12,8 +12,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@resqswarm/shared-types": "*",
-    "@resqswarm/validation": "*",
     "@supabase/supabase-js": "^2.47.10",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -27,6 +25,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@resqswarm/shared-types": "*",
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",

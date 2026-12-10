@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
-import { loginSchema, registerSchema } from '@resqswarm/validation';
+import { loginSchema, registerSchema } from '../../validation.js';
 import type { UserRole } from '@resqswarm/shared-types';
 import { authenticate, SENSITIVE_ROLES, signToken } from '../../middleware/auth.js';
 import { store, type StoredUser } from '../../store/dataStore.js';

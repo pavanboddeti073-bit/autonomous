@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { createIncidentSchema, updateIncidentStatusSchema } from '@resqswarm/validation';
+import { createIncidentSchema, updateIncidentStatusSchema } from '../../validation.js';
 import type { EmergencyIncident } from '@resqswarm/shared-types';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 import { store } from '../../store/dataStore.js';

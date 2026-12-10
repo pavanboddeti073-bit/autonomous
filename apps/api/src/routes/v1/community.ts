@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { createPostSchema } from '@resqswarm/validation';
+import { createPostSchema } from '../../validation.js';
 import type { CommunityPost } from '@resqswarm/shared-types';
 import { authenticate, optionalAuth } from '../../middleware/auth.js';
 import { store } from '../../store/dataStore.js';

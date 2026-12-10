@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { sendMessageSchema } from '@resqswarm/validation';
+import { sendMessageSchema } from '../../validation.js';
 import type { ChatMessage, Conversation } from '@resqswarm/shared-types';
 import { authenticate } from '../../middleware/auth.js';
 import { store } from '../../store/dataStore.js';

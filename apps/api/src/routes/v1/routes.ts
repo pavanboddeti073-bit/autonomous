@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { evaluateRoutesSchema } from '@resqswarm/validation';
+import { evaluateRoutesSchema } from '../../validation.js';
 import { authenticate, optionalAuth, requireRole } from '../../middleware/auth.js';
 import { store } from '../../store/dataStore.js';
 import { evaluateRoutes } from '../../services/logistics.js';

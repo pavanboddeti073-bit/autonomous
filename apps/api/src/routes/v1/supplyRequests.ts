@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { createSupplyRequestSchema } from '@resqswarm/validation';
+import { createSupplyRequestSchema } from '../../validation.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 import { store } from '../../store/dataStore.js';
 import { allocateResources, computePriorityScore } from '../../services/logistics.js';
