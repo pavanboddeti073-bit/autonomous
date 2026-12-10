@@ -134,7 +134,8 @@ export class DataStore {
   }
 
   private get dbFilePath(): string {
-    return path.resolve(process.cwd(), 'data', 'resqswarm-db.json');
+    const baseDir = process.env.VERCEL ? '/tmp' : process.cwd();
+    return path.resolve(baseDir, 'data', 'resqswarm-db.json');
   }
 
   public persist(): void {
