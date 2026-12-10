@@ -42,11 +42,11 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-async function fetchVerifiedContext() {
+async function fetchVerifiedContext(requestUrl: string) {
   const apiBase =
     process.env.API_SERVICE_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:4000';
+    new URL(requestUrl).origin;
   try {
     const [supRes, roadRes] = await Promise.all([
       fetch(new URL('/api/v1/suppliers', apiBase), { cache: 'no-store' }),
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
 
   const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
   const { message, language, history } = parsed.data;
-  const verifiedContext = await fetchVerifiedContext();
+  const verifiedContext = await fetchVerifiedContext(req.url);
 
   const systemInstruction = `You are the ResQSwarm Multilingual Emergency Assistant.
 Respond in: ${LANGUAGE_NAMES[language]}.
