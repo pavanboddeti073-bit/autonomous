@@ -134,7 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex bg-bg text-ink">
+    <div className="min-h-[100dvh] flex bg-bg text-ink overflow-x-hidden">
       {/* Left Geospatial Command Sidebar */}
       <aside
         aria-label="Command Center Navigation"

@@ -308,8 +308,8 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
       </div>
 
       {/* Main Split: 65% Central Map + 35% Right Intelligence Panels */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-        <div className="xl:col-span-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8">
           <RiskMap
             incidents={incidents}
             suppliers={suppliersQuery.data ?? []}
@@ -317,7 +317,7 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
             volunteers={volunteersQuery.data ?? []}
             roadConditions={roadQuery.data ?? []}
             routes={routesQuery.data?.candidates ?? []}
-            heightClass="h-[520px] xl:h-[620px]"
+            heightClass="h-[340px] sm:h-[440px] lg:h-[560px] xl:h-[600px]"
             onRefresh={() => {
               queryClient.invalidateQueries({ queryKey: ['incidents'] });
               queryClient.invalidateQueries({ queryKey: ['suppliers'] });
@@ -329,7 +329,7 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
         </div>
 
         {/* 4 Floating-Style Right Intelligence Panels */}
-        <div className="xl:col-span-4 flex flex-col gap-3 max-h-[620px] overflow-y-auto pr-0.5">
+        <div className="lg:col-span-4 flex flex-col gap-3 lg:max-h-[560px] xl:max-h-[600px] lg:overflow-y-auto pr-0.5">
           {/* Panel 1: Emergency Overview */}
           <section className="bg-panel border border-borderc rounded-xl p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">

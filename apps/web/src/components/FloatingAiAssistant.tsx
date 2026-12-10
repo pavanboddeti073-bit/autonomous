@@ -55,19 +55,19 @@ export function FloatingAiAssistant() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-[900]">
+    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-[900]">
       {!open ? (
         <button
           type="button"
           aria-label="Open ResQSwarm AI Assistant"
           onClick={() => setOpen(true)}
-          className="h-14 px-4 rounded-full bg-gradient-to-r from-primary to-cyan text-white font-bold text-xs shadow-glow flex items-center gap-2 hover:scale-105 transition"
+          className="h-12 sm:h-14 px-4 rounded-full bg-gradient-to-r from-primary to-cyan text-white font-bold text-xs shadow-glow flex items-center gap-2 hover:scale-105 transition"
         >
           <Bot className="w-5 h-5" />
           <span className="hidden sm:inline">AI Assistant</span>
         </button>
       ) : (
-        <div className="w-[340px] sm:w-[400px] max-h-[82vh] bg-panel border border-primary/50 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="w-[calc(100vw-1.5rem)] sm:w-[390px] max-h-[calc(100dvh-1.5rem)] bg-panel border border-primary/50 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="p-3 bg-sidebar border-b border-borderc flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export function FloatingAiAssistant() {
                 </select>
               </div>
 
-              <div className="flex-1 p-3 space-y-2.5 overflow-y-auto min-h-[260px] max-h-[360px]">
+              <div className="flex-1 p-3 space-y-2.5 overflow-y-auto min-h-[150px] max-h-[45dvh]">
                 {turns.map((t, idx) => (
                   <div
                     key={idx}
