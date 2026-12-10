@@ -43,11 +43,14 @@ function checkRateLimit(ip: string): boolean {
 }
 
 async function fetchVerifiedContext() {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  const apiBase =
+    process.env.API_SERVICE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:4000';
   try {
     const [supRes, roadRes] = await Promise.all([
-      fetch(`${apiBase}/api/v1/suppliers`, { cache: 'no-store' }),
-      fetch(`${apiBase}/api/v1/road-conditions`, { cache: 'no-store' }),
+      fetch(new URL('/api/v1/suppliers', apiBase), { cache: 'no-store' }),
+      fetch(new URL('/api/v1/road-conditions', apiBase), { cache: 'no-store' }),
     ]);
     const supJson = supRes.ok ? ((await supRes.json()) as { data?: unknown[] }) : { data: [] };
     const roadJson = roadRes.ok ? ((await roadRes.json()) as { data?: unknown[] }) : { data: [] };

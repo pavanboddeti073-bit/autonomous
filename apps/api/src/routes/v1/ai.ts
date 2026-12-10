@@ -13,7 +13,8 @@ async function callAiEngine(path: string, payload: unknown): Promise<Record<stri
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
-    const resp = await fetch(`${env.AI_SERVICE_URL}${path}`, {
+    const targetUrl = new URL(path, env.AI_SERVICE_URL);
+    const resp = await fetch(targetUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
