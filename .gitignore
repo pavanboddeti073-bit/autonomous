@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+apps/web/.env.local
+apps/api/.env
+services/ai-engine/.env
+
+# Logs & Temp
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+.turbo/
+playwright-report/
+test-results/

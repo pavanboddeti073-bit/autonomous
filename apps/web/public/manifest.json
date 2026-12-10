@@ -1,0 +1,10 @@
+{
+  "name": "ResQSwarm",
+  "short_name": "ResQSwarm",
+  "description": "One Community. One Network. Faster Help. Smarter Response.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#2878E5",
+  "icons": []
+}

@@ -1,0 +1,57 @@
+substitutions:
+  _REGION: asia-south1
+  _REPO: resqswarm-repo
+
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-api:$COMMIT_SHA', '-f', 'infrastructure/docker/Dockerfile.api', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-web:$COMMIT_SHA', '-f', 'infrastructure/docker/Dockerfile.web', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-ai-engine:$COMMIT_SHA', '-f', 'infrastructure/docker/Dockerfile.ai-engine', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-api']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-web']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '--all-tags', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-ai-engine']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run', 'deploy', 'resqswarm-ai-engine',
+        '--image', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-ai-engine:$COMMIT_SHA',
+        '--region', '${_REGION}',
+        '--no-allow-unauthenticated',
+        '--set-secrets', 'AI_API_KEY=resqswarm-gemini-key:latest,AI_SERVICE_SECRET=resqswarm-internal-secret:latest'
+      ]
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run', 'deploy', 'resqswarm-api',
+        '--image', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-api:$COMMIT_SHA',
+        '--region', '${_REGION}',
+        '--allow-unauthenticated',
+        '--set-secrets', 'SUPABASE_SERVICE_ROLE_KEY=resqswarm-supabase-service-key:latest,JWT_SECRET=resqswarm-jwt-secret:latest,AI_SERVICE_SECRET=resqswarm-internal-secret:latest'
+      ]
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run', 'deploy', 'resqswarm-web',
+        '--image', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/resqswarm-web:$COMMIT_SHA',
+        '--region', '${_REGION}',
+        '--allow-unauthenticated'
+      ]
+
+options:
+  logging: CLOUD_LOGGING_ONLY

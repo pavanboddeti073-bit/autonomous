@@ -1,0 +1,26 @@
+{
+  "name": "resqswarm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ResQSwarm - Autonomous Emergency Response, Community Assistance & Intelligent Supply Chain Logistics Platform",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared-types",
+    "packages/validation"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@resqswarm/api",
+    "dev:web": "npm run dev --workspace=@resqswarm/web",
+    "build": "npm run build --workspace=@resqswarm/shared-types && npm run build --workspace=@resqswarm/validation && npm run build --workspace=@resqswarm/api && npm run build --workspace=@resqswarm/web",
+    "build:packages": "npm run build --workspace=@resqswarm/shared-types && npm run build --workspace=@resqswarm/validation",
+    "build:api": "npm run build --workspace=@resqswarm/api",
+    "build:web": "npm run build --workspace=@resqswarm/web",
+    "test:api": "npm run test --workspace=@resqswarm/api",
+    "test:web": "npm run test --workspace=@resqswarm/web",
+    "typecheck": "npm run typecheck --workspace=@resqswarm/shared-types && npm run typecheck --workspace=@resqswarm/validation && npm run typecheck --workspace=@resqswarm/api && npm run typecheck --workspace=@resqswarm/web"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
