@@ -4,7 +4,7 @@
     "api": {
       "root": "apps/api",
       "framework": "express",
-      "entrypoint": "dist/server.js",
+      "entrypoint": "src/server.ts",
       "installCommand": "cd ../.. && npm install",
       "buildCommand": "cd ../.. && npm run build:packages && npm run build:api",
       "bindings": [
