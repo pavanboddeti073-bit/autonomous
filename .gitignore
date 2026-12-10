@@ -30,6 +30,7 @@ services/ai-engine/.env
 
 # Logs & Temp
 logs/
+apps/api/data/
 *.log
 npm-debug.log*
 .DS_Store

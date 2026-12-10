@@ -5,6 +5,7 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 import { env } from '../../config/env.js';
 import { store } from '../../store/dataStore.js';
 import { allocateResources, evaluateRoutes } from '../../services/logistics.js';
+import { fetchLiveWeather } from '../../services/weather.js';
 
 export const aiRouter = Router();
 
@@ -151,6 +152,11 @@ aiRouter.post(
       roadConditions: store.roadConditions,
     });
 
+    const liveWeather = await fetchLiveWeather(
+      incident.coordinates?.lat ?? 17.2473,
+      incident.coordinates?.lng ?? 80.1514
+    );
+
     const aiWorkflowResp = await callAiEngine('/api/ai/workflow/run', {
       incident,
       supplyRequests: store.supplyRequests,
@@ -161,6 +167,7 @@ aiRouter.post(
       volunteers: store.volunteers,
       allocationSummary,
       routeCandidates,
+      liveWeather,
     });
 
     const now = new Date().toISOString();

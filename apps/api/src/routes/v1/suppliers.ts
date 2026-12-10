@@ -27,6 +27,43 @@ suppliersRouter.get('/suppliers', optionalAuth, (req, res) => {
   res.json({ success: true, data: items });
 });
 
+suppliersRouter.post(
+  '/suppliers',
+  authenticate,
+  requireRole('supplier', 'shop_owner', 'official', 'admin'),
+  (req, res) => {
+    const { businessName, category, locationLabel, coordinates, deliveryCapable, serviceRadiusKm } = req.body ?? {};
+    if (!businessName || !category || !locationLabel || !coordinates?.lat || !coordinates?.lng) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'businessName, category, locationLabel, and coordinates (lat, lng) are required' },
+      });
+      return;
+    }
+
+    const sup = {
+      id: uuidv4(),
+      ownerId: req.user!.id,
+      businessName: String(businessName).trim(),
+      category: String(category).trim(),
+      verified: ['official', 'admin'].includes(req.user!.role),
+      locationLabel: String(locationLabel).trim(),
+      coordinates: { lat: Number(coordinates.lat), lng: Number(coordinates.lng) },
+      operatingStatus: 'open' as const,
+      deliveryCapable: Boolean(deliveryCapable),
+      serviceRadiusKm: Number(serviceRadiusKm) || 25,
+      isDemo: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    store.suppliers.unshift(sup);
+    store.addAuditLog(req.user!.id, 'SUPPLIER_REGISTERED', 'supplier', sup.id);
+    const io = req.app.get('io');
+    if (io) io.emit('inventory:updated', { supplierId: sup.id });
+    res.status(201).json({ success: true, data: sup });
+  }
+);
+
 suppliersRouter.get('/inventory', optionalAuth, (req, res) => {
   const category = typeof req.query.category === 'string' ? req.query.category : undefined;
   let items = [...store.products];
@@ -86,6 +123,9 @@ suppliersRouter.post(
     };
 
     store.products.push(prod);
+    store.persist();
+    const io = req.app.get('io');
+    if (io) io.emit('inventory:updated', prod);
     res.status(201).json({ success: true, data: prod });
   }
 );
@@ -108,6 +148,9 @@ suppliersRouter.patch(
     product.availableQuantity = qty;
     product.status = qty === 0 ? 'out_of_stock' : qty < 25 ? 'low_stock' : 'available';
     product.updatedAt = new Date().toISOString();
+    store.persist();
+    const io = req.app.get('io');
+    if (io) io.emit('inventory:updated', product);
     res.json({ success: true, data: product });
   }
 );

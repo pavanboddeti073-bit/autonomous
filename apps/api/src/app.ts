@@ -16,6 +16,7 @@ import { aiRouter } from './routes/v1/ai.js';
 import { notificationsRouter } from './routes/v1/notifications.js';
 import { analyticsRouter } from './routes/v1/analytics.js';
 import { adminRouter } from './routes/v1/admin.js';
+import { weatherRouter } from './routes/v1/weather.js';
 
 export function createApp() {
   const app = express();
@@ -73,6 +74,7 @@ export function createApp() {
   v1.use(aiRouter);
   v1.use(notificationsRouter);
   v1.use(analyticsRouter);
+  v1.use(weatherRouter);
   v1.use(adminRouter);
 
   app.use('/api/v1', v1);

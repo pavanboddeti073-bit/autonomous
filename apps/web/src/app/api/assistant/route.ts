@@ -119,28 +119,40 @@ ${JSON.stringify(verifiedContext)}`;
       { role: 'user', parts: [{ text: message }] },
     ];
 
-    const response = await ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        systemInstruction,
-        temperature: 0.3,
-      },
-    });
+    const candidateModels = Array.from(
+      new Set([model, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'])
+    );
 
-    const reply =
-      response.text?.trim() ||
-      'I could not generate a response right now. If you are in immediate danger, please contact local emergency services.';
+    let lastErr: unknown = null;
+    for (const candidateModel of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model: candidateModel,
+          contents,
+          config: {
+            systemInstruction,
+            temperature: 0.3,
+          },
+        });
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        reply,
-        model,
-        language,
-        disclaimer: 'Advisory only. Not an official emergency dispatch confirmation.',
-      },
-    });
+        const reply =
+          response.text?.trim() ||
+          'I could not generate a response right now. If you are in immediate danger, please contact local emergency services.';
+
+        return NextResponse.json({
+          success: true,
+          data: {
+            reply,
+            model: candidateModel,
+            language,
+            disclaimer: 'Advisory only. Not an official emergency dispatch confirmation.',
+          },
+        });
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr ?? new Error('All Gemini models failed');
   } catch (err) {
     console.error('Gemini assistant error:', err instanceof Error ? err.message : 'Unknown error');
     return NextResponse.json(

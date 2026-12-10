@@ -130,6 +130,20 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
     queryFn: () => apiFetch<Delivery[]>('/deliveries', { token }),
   });
 
+  const weatherQuery = useQuery({
+    queryKey: ['weather'],
+    queryFn: () =>
+      apiFetch<{
+        connected: boolean;
+        status: string;
+        temperatureC?: number;
+        rainMm?: number;
+        windSpeedKmh?: number;
+        advisory?: string;
+      }>('/weather?lat=17.2473&lng=80.1514'),
+    refetchInterval: 120_000,
+  });
+
   const runSwarmMutation = useMutation({
     mutationFn: () =>
       apiFetch('/ai/workflows/run', { method: 'POST', token, body: JSON.stringify({}) }),
@@ -146,7 +160,7 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
       setLiveEvents((prev) => [
         {
-          id: inc.id,
+          id: `${inc.id}-${Date.now()}`,
           time: new Date().toLocaleTimeString(),
           text: `New incident: ${inc.title} (${inc.locationLabel})`,
           source: 'Socket.IO Live',
@@ -154,6 +168,26 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
         },
         ...prev.slice(0, 9),
       ]);
+    });
+    socket.on('incident:updated', (inc: EmergencyIncident) => {
+      queryClient.invalidateQueries({ queryKey: ['incidents'] });
+      setLiveEvents((prev) => [
+        {
+          id: `${inc.id}-${Date.now()}`,
+          time: new Date().toLocaleTimeString(),
+          text: `Incident status updated: ${inc.title} -> ${inc.status}`,
+          source: 'Socket.IO Live',
+          verified: inc.status === 'verified',
+        },
+        ...prev.slice(0, 9),
+      ]);
+    });
+    socket.on('inventory:updated', () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+    });
+    socket.on('vehicle:location', () => {
+      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
     });
     return () => {
       socket.disconnect();
@@ -230,9 +264,19 @@ export function CommandCenterView({ mode = 'citizen' }: { mode?: 'citizen' | 'of
           <span className="text-xs font-bold uppercase tracking-wider text-ink">
             {mode === 'official' ? 'Official Emergency Operations Center' : 'Geospatial Operations Overview'}
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded bg-warning/15 text-warning border border-warning/30 font-semibold">
-            DEMO SCENARIO ACTIVE
-          </span>
+          {weatherQuery.data && (
+            <span
+              className={`text-[11px] px-2 py-0.5 rounded border font-semibold ${
+                weatherQuery.data.connected
+                  ? 'bg-cyan/10 text-cyan border-cyan/30'
+                  : 'bg-warning/10 text-warning border-warning/30'
+              }`}
+            >
+              {weatherQuery.data.connected
+                ? `WEATHER LIVE: ${weatherQuery.data.temperatureC}°C • Rain ${weatherQuery.data.rainMm ?? 0}mm • Wind ${weatherQuery.data.windSpeedKmh ?? 0}km/h`
+                : 'WEATHER: OFFLINE / NOT CONNECTED'}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!token && (

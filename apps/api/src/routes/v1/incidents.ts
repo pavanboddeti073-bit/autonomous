@@ -185,6 +185,11 @@ incidentsRouter.patch(
       `/emergency/${incident.id}`
     );
 
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('incident:updated', incident);
+    }
+
     res.json({ success: true, data: incident });
   }
 );

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
@@ -128,6 +130,77 @@ export class DataStore {
       });
     }
     this.seedDemoData();
+    this.loadFromDisk();
+  }
+
+  private get dbFilePath(): string {
+    return path.resolve(process.cwd(), 'data', 'resqswarm-db.json');
+  }
+
+  public persist(): void {
+    if (env.NODE_ENV === 'test') return;
+    try {
+      const dir = path.dirname(this.dbFilePath);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      const snapshot = {
+        users: Array.from(this.users.entries()),
+        roleVerifications: this.roleVerifications,
+        posts: this.posts,
+        comments: this.comments,
+        incidents: this.incidents,
+        incidentHistory: this.incidentHistory,
+        volunteers: this.volunteers,
+        conversations: this.conversations,
+        messages: this.messages,
+        suppliers: this.suppliers,
+        products: this.products,
+        reservations: this.reservations,
+        supplyRequests: this.supplyRequests,
+        allocations: this.allocations,
+        vehicles: this.vehicles,
+        deliveries: this.deliveries,
+        roadConditions: this.roadConditions,
+        notifications: this.notifications,
+        workflows: this.workflows,
+        approvals: this.approvals,
+        auditLogs: this.auditLogs,
+      };
+      fs.writeFileSync(this.dbFilePath, JSON.stringify(snapshot, null, 2), 'utf-8');
+    } catch {
+      // ignore non-fatal disk write error
+    }
+  }
+
+  private loadFromDisk(): void {
+    if (env.NODE_ENV === 'test') return;
+    try {
+      if (!fs.existsSync(this.dbFilePath)) return;
+      const raw = fs.readFileSync(this.dbFilePath, 'utf-8');
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.users)) this.users = new Map(data.users);
+      if (Array.isArray(data.roleVerifications)) this.roleVerifications = data.roleVerifications;
+      if (Array.isArray(data.posts)) this.posts = data.posts;
+      if (Array.isArray(data.comments)) this.comments = data.comments;
+      if (Array.isArray(data.incidents)) this.incidents = data.incidents;
+      if (Array.isArray(data.incidentHistory)) this.incidentHistory = data.incidentHistory;
+      if (Array.isArray(data.volunteers)) this.volunteers = data.volunteers;
+      if (Array.isArray(data.conversations)) this.conversations = data.conversations;
+      if (Array.isArray(data.messages)) this.messages = data.messages;
+      if (Array.isArray(data.suppliers)) this.suppliers = data.suppliers;
+      if (Array.isArray(data.products)) this.products = data.products;
+      if (Array.isArray(data.reservations)) this.reservations = data.reservations;
+      if (Array.isArray(data.supplyRequests)) this.supplyRequests = data.supplyRequests;
+      if (Array.isArray(data.allocations)) this.allocations = data.allocations;
+      if (Array.isArray(data.vehicles)) this.vehicles = data.vehicles;
+      if (Array.isArray(data.deliveries)) this.deliveries = data.deliveries;
+      if (Array.isArray(data.roadConditions)) this.roadConditions = data.roadConditions;
+      if (Array.isArray(data.notifications)) this.notifications = data.notifications;
+      if (Array.isArray(data.workflows)) this.workflows = data.workflows;
+      if (Array.isArray(data.approvals)) this.approvals = data.approvals;
+      if (Array.isArray(data.auditLogs)) this.auditLogs = data.auditLogs;
+    } catch {
+      // ignore corrupt disk snapshot and keep seed
+    }
   }
 
   public getProductLock(productId: string): Mutex {
@@ -208,6 +281,7 @@ export class DataStore {
       metadata,
       createdAt: new Date().toISOString(),
     });
+    this.persist();
   }
 
   public addNotification(

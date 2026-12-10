@@ -18,6 +18,7 @@ class SwarmState(TypedDict, total=False):
     volunteers: list[dict[str, Any]]
     allocation_summary: dict[str, Any]
     route_candidates: list[dict[str, Any]]
+    live_weather: dict[str, Any]
     agent_runs: list[dict[str, Any]]
     requires_human_approval: bool
     final_recommendation: dict[str, Any]
@@ -133,18 +134,38 @@ def community_assistance_node(state: SwarmState) -> SwarmState:
 
 
 def weather_monitoring_node(state: SwarmState) -> SwarmState:
-    record = _make_record(
-        agent_id="weather_monitoring",
-        status="warning",
-        input_summary="Checked configured weather alert feeds",
-        output={
-            "alert": "Heavy rainfall advisory in river basin (DEMO/CONFIGURED FEED)",
-            "uncertainty": "Live external meteorological API not connected; using configured local advisory.",
-        },
-        evidence_refs=["weather-feed-local"],
-        confidence=0.72,
-        uncertainty_note="Weather conditions may change rapidly; verify local alerts.",
-    )
+    lw = state.get("live_weather", {})
+    connected = bool(lw.get("connected"))
+    if connected:
+        record = _make_record(
+            agent_id="weather_monitoring",
+            status="completed",
+            input_summary=f"Live Open-Meteo check at ({lw.get('latitude')}, {lw.get('longitude')})",
+            output={
+                "status": "LIVE",
+                "source": lw.get("source", "open-meteo"),
+                "temperatureC": lw.get("temperatureC"),
+                "rainMm": lw.get("rainMm"),
+                "windSpeedKmh": lw.get("windSpeedKmh"),
+                "advisory": lw.get("advisory"),
+                "fetchedAt": lw.get("fetchedAt"),
+            },
+            evidence_refs=["open-meteo-live"],
+            confidence=0.9,
+        )
+    else:
+        record = _make_record(
+            agent_id="weather_monitoring",
+            status="warning",
+            input_summary="Checked live weather feed",
+            output={
+                "status": "OFFLINE / NOT CONNECTED",
+                "advisory": "External weather provider unreachable; no fabricated forecast used.",
+            },
+            evidence_refs=[],
+            confidence=0.0,
+            uncertainty_note="Weather feed is OFFLINE / NOT CONNECTED.",
+        )
     return {"agent_runs": [*state.get("agent_runs", []), record]}
 
 

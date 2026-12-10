@@ -9,6 +9,76 @@ fleetRouter.get('/vehicles', authenticate, (_req, res) => {
   res.json({ success: true, data: store.vehicles });
 });
 
+fleetRouter.post(
+  '/vehicles',
+  authenticate,
+  requireRole('driver', 'official', 'emergency_coordinator', 'admin'),
+  (req, res) => {
+    const { registrationId, vehicleType, capacityUnits, maxWeightKg, currentLocation } = req.body ?? {};
+    if (!registrationId || !vehicleType || !capacityUnits) {
+      res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'registrationId, vehicleType, and capacityUnits are required' },
+      });
+      return;
+    }
+
+    const vehicle = {
+      id: uuidv4(),
+      registrationId: String(registrationId).trim(),
+      vehicleType,
+      capacityUnits: Number(capacityUnits),
+      maxWeightKg: Number(maxWeightKg) || Number(capacityUnits) * 10,
+      status: 'available' as const,
+      driverId: req.user!.role === 'driver' ? req.user!.id : undefined,
+      driverName: req.user!.role === 'driver' ? req.user!.fullName : undefined,
+      currentLocation:
+        currentLocation && typeof currentLocation.lat === 'number' && typeof currentLocation.lng === 'number'
+          ? { lat: currentLocation.lat, lng: currentLocation.lng }
+          : undefined,
+      locationSimulated: false,
+      isDemo: false,
+    };
+    store.vehicles.unshift(vehicle);
+    store.addAuditLog(req.user!.id, 'VEHICLE_REGISTERED', 'vehicle', vehicle.id);
+    const io = req.app.get('io');
+    if (io) io.emit('vehicle:location', vehicle);
+    res.status(201).json({ success: true, data: vehicle });
+  }
+);
+
+fleetRouter.patch(
+  '/vehicles/:id/location',
+  authenticate,
+  requireRole('driver', 'official', 'emergency_coordinator', 'admin'),
+  (req, res) => {
+    const vehicle = store.vehicles.find((v) => v.id === req.params.id);
+    if (!vehicle) {
+      res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Vehicle not found' } });
+      return;
+    }
+    if (req.user!.role === 'driver' && vehicle.driverId !== req.user!.id) {
+      res.status(403).json({
+        success: false,
+        error: { code: 'FORBIDDEN', message: 'Drivers can only share GPS for their assigned vehicle' },
+      });
+      return;
+    }
+    const { lat, lng, accuracyMeters } = req.body ?? {};
+    if (typeof lat !== 'number' || typeof lng !== 'number' || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Valid lat/lng required' } });
+      return;
+    }
+
+    vehicle.currentLocation = { lat, lng, accuracyMeters };
+    vehicle.locationSimulated = false;
+    store.persist();
+    const io = req.app.get('io');
+    if (io) io.emit('vehicle:location', vehicle);
+    res.json({ success: true, data: vehicle });
+  }
+);
+
 fleetRouter.patch(
   '/vehicles/:id/status',
   authenticate,

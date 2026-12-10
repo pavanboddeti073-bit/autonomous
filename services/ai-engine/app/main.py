@@ -36,6 +36,7 @@ class WorkflowRunRequest(BaseModel):
     volunteers: list[dict[str, Any]] = []
     allocationSummary: dict[str, Any] = {}
     routeCandidates: list[dict[str, Any]] = []
+    liveWeather: dict[str, Any] = {}
 
 
 @app.get("/health")
@@ -89,6 +90,7 @@ def run_workflow(req: WorkflowRunRequest, x_internal_secret: str | None = Header
             "volunteers": req.volunteers,
             "allocation_summary": req.allocationSummary,
             "route_candidates": req.routeCandidates,
+            "live_weather": req.liveWeather,
             "agent_runs": [],
         }
     )
